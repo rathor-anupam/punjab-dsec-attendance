@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b5394" />
+<title>Daily Attendance | Drug & Socio-Economic Census 2026 - Punjab</title>
+<style>
+  :root{
+    --primary:#0b5394;
+    --primary-dark:#073763;
+    --accent:#ff6f00;
+    --success:#1b8a3a;
+    --danger:#c62828;
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --text:#1a1a1a;
+    --muted:#6b7280;
+    --border:#e1e5ee;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,sans-serif;background:var(--bg);color:var(--text);font-size:16px;min-height:100vh}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+  header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);color:#fff;padding:18px 18px 22px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  header .badge{display:inline-block;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-size:11px;letter-spacing:.5px;margin-bottom:8px}
+  header h1{margin:0;font-size:18px;font-weight:600;line-height:1.3}
+  header p{margin:4px 0 0;font-size:12px;opacity:.85}
+  main{flex:1;padding:16px}
+  .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:14px;border:1px solid var(--border)}
+  .card h2{margin:0 0 14px;font-size:16px;color:var(--primary-dark)}
+  label{display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:6px}
+  input,select{width:100%;padding:12px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:#fff;color:var(--text);outline:none;transition:border-color .15s}
+  input:focus,select:focus{border-color:var(--primary)}
+  .field{margin-bottom:14px}
+  .row{display:flex;gap:10px}
+  .row > .field{flex:1}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:transform .08s,box-shadow .15s,background .15s;-webkit-appearance:none}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-success{background:var(--success);color:#fff}
+  .btn-ghost{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+  .btn-large{padding:22px;font-size:18px;border-radius:14px;box-shadow:0 4px 16px rgba(11,83,148,.25)}
+  .btn[disabled]{opacity:.6;cursor:not-allowed}
+  .profile{display:flex;align-items:center;gap:12px;padding:14px;background:linear-gradient(135deg,#eef4fc,#f7faff);border-radius:12px;border:1px solid #d8e4f3;margin-bottom:14px}
+  .avatar{width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
+  .profile-info{flex:1;min-width:0}
+  .profile-info .name{font-weight:600;font-size:15px;color:var(--primary-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .profile-info .meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .edit-link{font-size:12px;color:var(--primary);text-decoration:none;font-weight:600;cursor:pointer;flex-shrink:0}
+  .gps-status{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px}
+  .gps-status.idle{background:#f0f3f9;color:var(--muted)}
+  .gps-status.loading{background:#fff7e0;color:#8a6d00}
+  .gps-status.ok{background:#e7f6ec;color:var(--success)}
+  .gps-status.err{background:#fdecec;color:var(--danger)}
+  .pulse{width:10px;height:10px;border-radius:50%;background:currentColor;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+  .status-msg{padding:12px;border-radius:10px;font-size:14px;margin-bottom:14px;display:none}
+  .status-msg.show{display:block}
+  .status-msg.success{background:#e7f6ec;color:var(--success);border:1px solid #b6e0c2}
+  .status-msg.error{background:#fdecec;color:var(--danger);border:1px solid #f3c5c5}
+  .status-msg.info{background:#e6f1fb;color:var(--primary-dark);border:1px solid #c0d8ef}
+  .check{width:80px;height:80px;border-radius:50%;background:var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;animation:pop .35s ease-out}
+  .check svg{width:42px;height:42px;color:#fff}
+  @keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .history{margin-top:8px}
+  .history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .history-item:last-child{border-bottom:none}
+  .history-item .when{font-weight:600;color:var(--text)}
+  .history-item .where{font-size:11px;color:var(--muted);margin-top:2px}
+  .history-item .stat{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:600}
+  .stat.synced{background:#e7f6ec;color:var(--success)}
+  .stat.pending{background:#fff7e0;color:#8a6d00}
+  footer{text-align:center;padding:14px;font-size:11px;color:var(--muted)}
+  .hidden{display:none !important}
+  .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .accuracy-bar{height:4px;background:#e1e5ee;border-radius:2px;margin-top:6px;overflow:hidden}
+  .accuracy-bar .fill{height:100%;background:var(--success);transition:width .3s}
+  details summary{cursor:pointer;font-size:13px;color:var(--primary);font-weight:600;padding:6px 0}
+  .small{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="badge">GOVERNMENT OF PUNJAB</div>
+    <h1>Daily Attendance Portal</h1>
+    <p>Drug & Socio-Economic Census 2026</p>
+  </header>
+
+  <main>
+    <!-- Status messages -->
+    <div id="statusMsg" class="status-msg"></div>
+
+    <!-- ============ REGISTRATION VIEW ============ -->
+    <section id="registrationView" class="card hidden">
+      <h2 id="regTitle">First-time Registration</h2>
+      <p class="small" style="margin-top:-8px;margin-bottom:14px">Please fill these details once. The form will remember you on this device.</p>
+
+      <div class="field">
+        <label for="name">Full Name *</label>
+        <input type="text" id="name" placeholder="e.g., Harpreet Singh" autocomplete="name" required />
+      </div>
+
+      <div class="field">
+        <label for="mobile">Mobile Number *</label>
+        <input type="tel" id="mobile" placeholder="10-digit mobile" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel" required />
+      </div>
+
+      <div class="field">
+        <label for="designation">Designation *</label>
+        <select id="designation" required>
+          <option value="">-- Select --</option>
+          <option value="DC">District Coordinator (DC)</option>
+          <option value="AC">Assembly Coordinator (AC)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="district">District *</label>
+        <select id="district" required>
+          <option value="">-- Select District --</option>
+        </select>
+      </div>
+
+      <div class="field" id="acField">
+        <label for="constituency">Assembly Constituency *</label>
+        <select id="constituency" required disabled>
+          <option value="">-- Select District first --</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" id="saveBtn">Save & Continue</button>
+      <button class="btn btn-ghost hidden" id="cancelEditBtn" style="margin-top:10px">Cancel</button>
+    </section>
+
+    <!-- ============ ATTENDANCE VIEW ============ -->
+    <section id="attendanceView" class="card hidden">
+      <div class="profile">
+        <div class="avatar" id="avatar">?</div>
+        <div class="profile-info">
+          <div class="name" id="profName">—</div>
+          <div class="meta" id="profMeta">—</div>
+        </div>
+        <a class="edit-link" id="editBtn">Edit</a>
+      </div>
+
+      <div class="gps-status idle" id="gpsStatus">
+        <span class="pulse"></span>
+        <span id="gpsText">Tap "Mark Attendance" to capture location</span>
+      </div>
+      <div class="accuracy-bar hidden" id="accBar"><div class="fill" style="width:0%"></div></div>
+
+      <button class="btn btn-primary btn-large" id="markBtn">
+        <span id="markBtnText">📍 Mark Attendance</span>
+      </button>
+      <p class="small" style="text-align:center">Today: <strong id="todayDate">—</strong></p>
+
+      <div id="successView" class="hidden" style="text-align:center;padding:14px 0">
+        <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div style="font-size:18px;font-weight:600;color:var(--success)">Attendance Marked!</div>
+        <div class="small" id="successDetails"></div>
+      </div>
+    </section>
+
+    <!-- ============ HISTORY ============ -->
+    <section id="historyCard" class="card hidden">
+      <details>
+        <summary>Recent Attendance (last 10)</summary>
+        <div class="history" id="historyList"></div>
+        <button class="btn btn-ghost" id="syncPendingBtn" style="margin-top:10px;display:none">Retry pending uploads</button>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    Govt. of Punjab · Drug & Socio-Economic Census 2026<br>
+    <span id="versionTag">v1.0</span>
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG
+   ========================================================= */
+// Paste your Google Apps Script Web App URL here after deploying.
+// Leave as empty string for offline/local-only mode.
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxITALlYqs4-OW99fk1TDBzfnNKKwdFLlMv5ZxusGV-KPmfhA_MQ9B2VV2aw92WmX0/exec";
+
+// Storage keys
+const LS_USER = "dsec2026_user";
+const LS_HISTORY = "dsec2026_history";
+
+/* =========================================================
+   PUNJAB DISTRICTS & ASSEMBLY CONSTITUENCIES (117 ACs / 23 Districts)
+   ========================================================= */
+const PUNJAB = {
+  "Pathankot": ["Sujanpur", "Bhoa", "Pathankot"],
+  "Gurdaspur": ["Gurdaspur", "Dina Nagar", "Qadian", "Batala", "Fatehgarh Churian", "Dera Baba Nanak", "Sri Hargobindpur"],
+  "Amritsar": ["Ajnala", "Raja Sansi", "Majitha", "Jandiala", "Amritsar North", "Amritsar West", "Amritsar Central", "Amritsar East", "Amritsar South", "Attari", "Baba Bakala"],
+  "Tarn Taran": ["Tarn Taran", "Khem Karan", "Patti", "Khadoor Sahib"],
+  "Kapurthala": ["Kapurthala", "Sultanpur Lodhi", "Phagwara", "Bholath"],
+  "Jalandhar": ["Phillaur", "Nakodar", "Shahkot", "Kartarpur", "Jalandhar West", "Jalandhar Central", "Jalandhar North", "Jalandhar Cantt", "Adampur"],
+  "Hoshiarpur": ["Mukerian", "Dasuya", "Urmar", "Sham Chaurasi", "Hoshiarpur", "Chabbewal", "Garhshankar"],
+  "Shaheed Bhagat Singh Nagar": ["Banga", "Nawan Shahr", "Balachaur"],
+  "Rupnagar": ["Anandpur Sahib", "Rupnagar", "Chamkaur Sahib"],
+  "SAS Nagar (Mohali)": ["Kharar", "SAS Nagar", "Dera Bassi"],
+  "Ludhiana": ["Khanna", "Samrala", "Sahnewal", "Ludhiana East", "Ludhiana South", "Atam Nagar", "Ludhiana Central", "Ludhiana West", "Ludhiana North", "Gill", "Payal", "Dakha", "Raikot", "Jagraon"],
+  "Moga": ["Nihal Singh Wala", "Bhagha Purana", "Moga", "Dharamkot"],
+  "Firozpur": ["Zira", "Firozpur City", "Firozpur Rural", "Guru Har Sahai"],
+  "Fazilka": ["Jalalabad", "Fazilka", "Abohar", "Balluana"],
+  "Sri Muktsar Sahib": ["Malout", "Muktsar", "Gidderbaha", "Lambi"],
+  "Faridkot": ["Faridkot", "Kotkapura", "Jaitu"],
+  "Bathinda": ["Rampura Phul", "Bhucho Mandi", "Bathinda Urban", "Bathinda Rural", "Talwandi Sabo", "Maur"],
+  "Mansa": ["Mansa", "Sardulgarh", "Budhlada"],
+  "Sangrur": ["Lehragaga", "Dirba", "Sunam", "Sangrur", "Dhuri"],
+  "Malerkotla": ["Malerkotla", "Amargarh"],
+  "Barnala": ["Barnala", "Mehal Kalan", "Bhadaur"],
+  "Patiala": ["Nabha", "Patiala Rural", "Rajpura", "Samana", "Shutrana", "Patiala", "Sanour", "Ghanaur"],
+  "Fatehgarh Sahib": ["Bassi Pathana", "Fatehgarh Sahib", "Amloh"]
+};
+
+/* =========================================================
+   DOM
+   ========================================================= */
+const $ = id => document.getElementById(id);
+
+const districtSel = $("district");
+const acSel = $("constituency");
+const acField = $("acField");
+const designationSel = $("designation");
+
+/* =========================================================
+   INIT
+   ========================================================= */
+window.addEventListener("DOMContentLoaded", () => {
+  populateDistricts();
+  setupListeners();
+  $("todayDate").textContent = formatDateNice(new Date());
+  routeView();
+});
+
+function populateDistricts() {
+  const districts = Object.keys(PUNJAB).sort();
+  districts.forEach(d => {
+    const o = document.createElement("option");
+    o.value = d; o.textContent = d;
+    districtSel.appendChild(o);
+  });
+}
+
+function setupListeners() {
+  districtSel.addEventListener("change", onDistrictChange);
+  designationSel.addEventListener("change", onDesignationChange);
+  $("saveBtn").addEventListener("click", onSaveProfile);
+  $("cancelEditBtn").addEventListener("click", () => routeView());
+  $("editBtn").addEventListener("click", openEdit);
+  $("markBtn").addEventListener("click", onMarkAttendance);
+  $("syncPendingBtn").addEventListener("click", retryPending);
+
+  // Mobile validation: digits only
+  $("mobile").addEventListener("input", e => {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10);
+  });
+}
+
+function onDistrictChange() {
+  const d = districtSel.value;
+  acSel.innerHTML = "";
+  if (!d) {
+    acSel.disabled = true;
+    acSel.appendChild(new Option("-- Select District first --", ""));
+    return;
+  }
+  acSel.disabled = false;
+  acSel.appendChild(new Option("-- Select Constituency --", ""));
+  PUNJAB[d].forEach(ac => acSel.appendChild(new Option(ac, ac)));
+}
+
+function onDesignationChange() {
+  // For District Coordinator, AC is optional. Show/hide accordingly.
+  if (designationSel.value === "DC") {
+    acField.style.display = "none";
+    acSel.required = false;
+    acSel.value = "";
+  } else {
+    acField.style.display = "";
+    acSel.required = true;
+  }
+}
+
+/* =========================================================
+   VIEW ROUTING
+   ========================================================= */
+function routeView() {
+  const user = loadUser();
+  if (user) {
+    showAttendance(user);
+  } else {
+    showRegistration();
+  }
+  renderHistory();
+}
+
+function showRegistration(prefill) {
+  $("registrationView").classList.remove("hidden");
+  $("attendanceView").classList.add("hidden");
+  $("regTitle").textContent = prefill ? "Edit Your Details" : "First-time Registration";
+  $("cancelEditBtn").classList.toggle("hidden", !prefill);
+
+  if (prefill) {
+    $("name").value = prefill.name || "";
+    $("mobile").value = prefill.mobile || "";
+    designationSel.value = prefill.designation || "";
+    onDesignationChange();
+    if (prefill.district) {
+      districtSel.value = prefill.district;
+      onDistrictChange();
+      if (prefill.constituency) acSel.value = prefill.constituency;
+    }
+  }
+}
+
+function showAttendance(user) {
+  $("registrationView").classList.add("hidden");
+  $("attendanceView").classList.remove("hidden");
+  $("historyCard").classList.remove("hidden");
+  $("avatar").textContent = (user.name || "?").trim().charAt(0).toUpperCase();
+  $("profName").textContent = user.name;
+  const designLong = user.designation === "DC" ? "District Coordinator" : "Assembly Coordinator";
+  let meta = `${designLong} · ${user.district}`;
+  if (user.constituency) meta += ` · ${user.constituency}`;
+  meta += `\n📱 ${user.mobile}`;
+  $("profMeta").innerHTML = meta.replace("\n", "<br>");
+  resetAttendanceUI();
+}
+
+function openEdit() {
+  const u = loadUser();
+  showRegistration(u);
+}
+
+function resetAttendanceUI() {
+  $("successView").classList.add("hidden");
+  $("markBtn").classList.remove("hidden");
+  $("markBtn").disabled = false;
+  $("markBtnText").textContent = "📍 Mark Attendance";
+  setGpsStatus("idle", "Tap \"Mark Attendance\" to capture location");
+  $("accBar").classList.add("hidden");
+}
+
+/* =========================================================
+   SAVE PROFILE
+   ========================================================= */
+function onSaveProfile() {
+  clearStatus();
+  const name = $("name").value.trim();
+  const mobile = $("mobile").value.trim();
+  const designation = designationSel.value;
+  const district = districtSel.value;
+  const constituency = acSel.value;
+
+  if (!name) return showStatus("error", "Please enter your full name.");
+  if (!/^[6-9]\d{9}$/.test(mobile)) return showStatus("error", "Please enter a valid 10-digit mobile number starting with 6-9.");
+  if (!designation) return showStatus("error", "Please select your designation.");
+  if (!district) return showStatus("error", "Please select your district.");
+  if (designation === "AC" && !constituency) return showStatus("error", "Please select your assembly constituency.");
+
+  const user = { name, mobile, designation, district, constituency, registeredAt: new Date().toISOString() };
+  localStorage.setItem(LS_USER, JSON.stringify(user));
+  showStatus("success", "Profile saved. You can now mark attendance.");
+  setTimeout(() => { clearStatus(); routeView(); }, 900);
+}
+
+function loadUser() {
+  try {
+    const raw = localStorage.getItem(LS_USER);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+/* =========================================================
+   MARK ATTENDANCE (GPS + SUBMIT)
+   ========================================================= */
+function onMarkAttendance() {
+  const user = loadUser();
+  if (!user) return routeView();
+
+  // Optional: prevent double-mark on same day
+  const today = todayKey();
+  const history = loadHistory();
+  const already = history.find(h => h.dateKey === today && h.status === "synced");
+  if (already) {
+    if (!confirm("You have already marked attendance today. Mark again?")) return;
+  }
+
+  $("markBtn").disabled = true;
+  $("markBtnText").innerHTML = '<span class="spinner"></span> Getting GPS location…';
+  setGpsStatus("loading", "Acquiring GPS location…");
+
+  if (!navigator.geolocation) {
+    setGpsStatus("err", "GPS not supported on this device/browser.");
+    $("markBtn").disabled = false;
+    $("markBtnText").textContent = "📍 Mark Attendance";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    pos => submitAttendance(user, pos),
+    err => onGpsError(err),
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+  );
+}
+
+function onGpsError(err) {
+  const messages = {
+    1: "Location permission denied. Please allow location access in your browser settings and try again.",
+    2: "Location unavailable. Please move to an open area and try again.",
+    3: "Location request timed out. Please try again."
+  };
+  setGpsStatus("err", messages[err.code] || "Failed to get GPS location.");
+  $("markBtn").disabled = false;
+  $("markBtnText").textContent = "📍 Try Again";
+}
+
+async function submitAttendance(user, pos) {
+  const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+  const accPct = Math.max(0, Math.min(100, 100 - Math.min(accuracy, 100)));
+  $("accBar").classList.remove("hidden");
+  $("accBar").querySelector(".fill").style.width = accPct + "%";
+  setGpsStatus("ok", `Location captured · accuracy ±${Math.round(accuracy)} m`);
+
+  const record = {
+    id: "att_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
+    timestamp: new Date().toISOString(),
+    dateKey: todayKey(),
+    name: user.name,
+    mobile: user.mobile,
+    designation: user.designation,
+    district: user.district,
+    constituency: user.constituency || "",
+    latitude: lat,
+    longitude: lng,
+    accuracy: accuracy,
+    mapsUrl: `https://maps.google.com/?q=${lat},${lng}`,
+    userAgent: navigator.userAgent,
+    status: "pending"
+  };
+
+  $("markBtnText").innerHTML = '<span class="spinner"></span> Submitting…';
+
+  let synced = false;
+  if (APPS_SCRIPT_URL) {
+    try {
+      // Use no-cors POST as text — Apps Script accepts simple requests easily
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(record)
+      });
+      synced = true;
+    } catch (e) {
+      console.warn("Submit failed, will queue locally:", e);
+      synced = false;
+    }
+  } else {
+    synced = true; // local-only mode treats it as done
+  }
+
+  record.status = synced ? "synced" : "pending";
+  saveHistoryItem(record);
+
+  // Show success
+  $("markBtn").classList.add("hidden");
+  $("successView").classList.remove("hidden");
+  const ts = new Date(record.timestamp);
+  $("successDetails").innerHTML =
+    `Time: <strong>${formatTimeNice(ts)}</strong><br>` +
+    `Location: <a href="${record.mapsUrl}" target="_blank">Open in Maps</a><br>` +
+    `Coords: ${lat.toFixed(6)}, ${lng.toFixed(6)} (±${Math.round(accuracy)}m)<br>` +
+    (synced ? "<span style='color:var(--success)'>✓ Submitted</span>" :
+              "<span style='color:#8a6d00'>⏱ Saved offline — will retry</span>");
+  renderHistory();
+
+  // Vibrate for tactile feedback
+  if (navigator.vibrate) navigator.vibrate([60, 40, 80]);
+}
+
+/* =========================================================
+   HISTORY
+   ========================================================= */
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(LS_HISTORY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) { return []; }
+}
+
+function saveHistoryItem(rec) {
+  const h = loadHistory();
+  h.unshift(rec);
+  // Keep last 60
+  localStorage.setItem(LS_HISTORY, JSON.stringify(h.slice(0,60)));
+}
+
+function renderHistory() {
+  const list = $("historyList");
+  const h = loadHistory();
+  if (!h.length) {
+    list.innerHTML = '<div class="small" style="padding:8px 0">No attendance records yet.</div>';
+    $("syncPendingBtn").style.display = "none";
+    return;
+  }
+  list.innerHTML = "";
+  h.slice(0, 10).forEach(rec => {
+    const ts = new Date(rec.timestamp);
+    const div = document.createElement("div");
+    div.className = "history-item";
+    div.innerHTML = `
+      <div>
+        <div class="when">${formatDateNice(ts)} · ${formatTimeNice(ts)}</div>
+        <div class="where"><a href="${rec.mapsUrl}" target="_blank">${rec.latitude.toFixed(5)}, ${rec.longitude.toFixed(5)}</a> ±${Math.round(rec.accuracy)}m</div>
+      </div>
+      <span class="stat ${rec.status}">${rec.status === 'synced' ? '✓ Synced' : '⏱ Pending'}</span>
+    `;
+    list.appendChild(div);
+  });
+  const pending = h.filter(r => r.status === "pending").length;
+  $("syncPendingBtn").style.display = (pending && APPS_SCRIPT_URL) ? "" : "none";
+  $("syncPendingBtn").textContent = `Retry ${pending} pending upload${pending>1?'s':''}`;
+}
+
+async function retryPending() {
+  if (!APPS_SCRIPT_URL) return;
+  const h = loadHistory();
+  $("syncPendingBtn").disabled = true;
+  for (const rec of h) {
+    if (rec.status !== "pending") continue;
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(rec)
+      });
+      rec.status = "synced";
+    } catch (e) { /* keep pending */ }
+  }
+  localStorage.setItem(LS_HISTORY, JSON.stringify(h));
+  $("syncPendingBtn").disabled = false;
+  renderHistory();
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function setGpsStatus(kind, text) {
+  const el = $("gpsStatus");
+  el.className = "gps-status " + kind;
+  $("gpsText").textContent = text;
+}
+function showStatus(kind, msg) {
+  const m = $("statusMsg");
+  m.className = "status-msg show " + kind;
+  m.textContent = msg;
+  m.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function clearStatus(){ $("statusMsg").className = "status-msg"; $("statusMsg").textContent = ""; }
+function todayKey(){ const d = new Date(); return d.toISOString().slice(0,10); }
+function formatDateNice(d){ return d.toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}); }
+function formatTimeNice(d){ return d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true}); }
+</script>
+</body>
+</html>
